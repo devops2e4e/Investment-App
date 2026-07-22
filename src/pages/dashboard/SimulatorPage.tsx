@@ -44,6 +44,7 @@ export const SimulatorPage = () => {
                                 min={10000}
                                 max={10000000}
                                 step={10000}
+                                keyboardStep={100000}
                                 onChange={setInitialDeposit}
                             />
 
@@ -53,6 +54,7 @@ export const SimulatorPage = () => {
                                 min={5000}
                                 max={1000000}
                                 step={5000}
+                                keyboardStep={25000}
                                 onChange={setMonthlyContribution}
                             />
 
@@ -62,6 +64,7 @@ export const SimulatorPage = () => {
                                 min={1}
                                 max={30}
                                 step={1}
+                                keyboardStep={1}
                                 unit=""
                                 suffix=" Years"
                                 onChange={setDurationYears}

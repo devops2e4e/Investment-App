@@ -1,23 +1,27 @@
 # 💎 FINEXA – Investment Simulation Platform
 
-**Finexa** is a premium, high-performance investment simulation platform designed to give users a high-end fintech experience. Built with visual clarity, fluid motion, and modern aesthetics, it provides a safe sandbox for educational portfolio management and market analysis.
+**Finexa** is a premium investment simulation platform for educational portfolio management and market analysis. Practice trading with virtual capital, explore markets, and project long-term growth with the investment simulator.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![React](https://img.shields.io/badge/React-19.2.0-61dafb.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178c6.svg)
 ![Tailwind](https://img.shields.io/badge/Tailwind-4.1.18-38bdf8.svg)
 
+**Repository:** [devops2e4e/Investment-App](https://github.com/devops2e4e/Investment-App)
+
 ---
 
 ## ✨ Features
 
-- 🚀 **Interactive Dashboard** - Track Net Worth, Portfolio Performance, and Recent Transactions
-- 📊 **Advanced Analytics** - Real-time visualization using high-performance charts
-- 🔍 **Market Discovery** - Animated market grid featuring stocks, crypto, and ETFs
-- ⚡ **Proactive Simulation** - Safe trading environment with instant portfolio impact analysis
-- 🎭 **Premium UI/UX** - Powered by Framer Motion and Lucide React
-- 📱 **Fully Responsive** - Optimized for mobile, tablet, and desktop
-- 🔐 **Secure Authentication** - JWT-based auth with session persistence
+- 🚀 **Interactive Dashboard** – Net worth, portfolio performance, and recent transactions
+- 📊 **Advanced Analytics** – Charts for performance, allocation, and price history
+- 🔍 **Market Discovery** – Stocks, crypto, and ETFs with live-style market ticker
+- 📈 **Growth Simulator** – Compound-growth projections with dynamic Y-axis scaling (M / B / T)
+- ⚡ **Virtual Trading** – Safe sandbox with holdings, fees, and full history
+- 🎭 **Premium UI/UX** – Framer Motion animations and Lucide icons
+- 📱 **Responsive** – Desktop and mobile layouts, compact chart tooltips on small screens
+- ⌨️ **Accessible Controls** – Simulator sliders with larger keyboard steps and focus rings
+- 🔐 **Secure Auth** – JWT sessions with persistence
 
 ---
 
@@ -25,25 +29,59 @@
 
 ### Frontend
 - **React 19.2** + **TypeScript 5.9**
-- **Vite 7.2** - Lightning-fast build tool
-- **Tailwind CSS 4.1** - Utility-first styling
-- **Framer Motion 12** - Smooth animations
-- **Recharts 3.7** - Data visualization
-- **React Router 7.13** - Client-side routing
+- **Vite 7.2** – Build tooling
+- **Tailwind CSS 4.1** – Styling
+- **Framer Motion 12** – Motion
+- **Recharts 3.7** – Charts
+- **React Router 7.13** – Routing
 
 ### Backend
 - **Node.js** + **Express 5.2**
-- **SQLite3 5.1** - Lightweight database
-- **JWT 9.0** - Authentication
-- **bcryptjs 3.0** - Password hashing
+- **MongoDB** (Mongoose 8) – Persistence
+- **JWT 9.0** – Authentication
+- **bcryptjs 3.0** – Password hashing
+
+---
+
+## 🔐 Environment setup (`.env.example`)
+
+Copy the example file, then edit values for your machine or deployment:
+
+```bash
+cp .env.example .env
+```
+
+Contents of [`.env.example`](./.env.example):
+
+```bash
+# Frontend (Vite) – backend API base URL including /api
+# Local:  VITE_API_URL=http://localhost:5000/api
+# Prod:   VITE_API_URL=https://investmentapi.e4eweb.space/api
+VITE_API_URL=
+
+# Backend (Express) – MongoDB connection string
+MONGODB_URI=mongodb+srv://user:password@cluster.mongodb.net/finexa
+
+# Backend JWT signing secret (optional for local use)
+# SECRET_KEY=replace_with_a_long_random_string
+```
+
+| Variable | Used by | Required | Description |
+|----------|---------|----------|-------------|
+| `VITE_API_URL` | Frontend (Vite) | Recommended | API base URL (must include `/api`). Falls back to `/api` if empty. |
+| `MONGODB_URI` | Backend | **Yes** | MongoDB Atlas / self-hosted connection string |
+| `SECRET_KEY` | Backend | Optional | JWT signing secret (server has a local fallback) |
+
+> Set `MONGODB_URI` before starting the backend. Without it, the API will log a critical connection error.
 
 ---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js (v16.x or higher)
-- npm or yarn
+- Node.js (v18.x or higher recommended)
+- npm
+- A MongoDB database (Atlas or local)
 
 ### Installation
 
@@ -53,34 +91,35 @@
    cd server && npm install && cd ..
    ```
 
-2. **Run the application**
+2. **Configure environment**
+   ```bash
+   cp .env.example .env
+   ```
+   Then set `MONGODB_URI` and optionally `VITE_API_URL=http://localhost:5000/api`.
 
-   **Terminal 1 - Frontend:**
+3. **Run the application**
+
+   **Terminal 1 – Frontend:**
    ```bash
    npm run dev
    ```
    Runs on: `http://localhost:5173`
 
-   **Terminal 2 - Backend:**
+   **Terminal 2 – Backend:**
    ```bash
    cd server
    node index.js
    ```
    Runs on: `http://localhost:5000`
 
-3. **Open your browser**
-   Navigate to `http://localhost:5173` and start trading!
+4. **Open your browser**  
+   Go to `http://localhost:5173`, sign up, and start trading with **₦1,000,000** virtual balance.
 
 ---
 
 ## 📚 Documentation
 
-For comprehensive documentation including:
-- Complete API reference
-- Component documentation
-- Architecture overview
-- Deployment guides
-- Troubleshooting
+Full API reference, schema notes, architecture, deployment, and troubleshooting:
 
 **See [DOCUMENTATION.md](./DOCUMENTATION.md)**
 
@@ -91,15 +130,24 @@ For comprehensive documentation including:
 ```
 FINEXA INVESTMENT APP/
 ├── src/
-│   ├── components/      # React components
-│   ├── context/         # State management
-│   ├── pages/           # Page components
-│   ├── services/        # API services
-│   └── App.tsx          # Main app
+│   ├── components/
+│   │   ├── dashboard/     # Holdings, allocation, invest modal
+│   │   ├── layout/        # Header, sidebar, layouts
+│   │   ├── market/        # Ticker, asset cards, price charts
+│   │   ├── simulator/     # Projection chart + slider controls
+│   │   └── ui/            # Shared UI (logo, tooltips)
+│   ├── context/           # Auth, market, simulation state
+│   ├── pages/             # Public + dashboard pages
+│   ├── services/          # API client + asset helpers
+│   ├── utils/             # Formatters (compact Naira M/B/T)
+│   ├── App.tsx
+│   └── main.tsx
 ├── server/
-│   ├── index.js         # Express server
-│   └── finexa.db        # SQLite database
-└── DOCUMENTATION.md     # Full documentation
+│   ├── index.js           # Express + MongoDB API
+│   └── package.json
+├── .env.example           # Environment variable template
+├── DOCUMENTATION.md
+└── README.md
 ```
 
 ---
@@ -107,16 +155,16 @@ FINEXA INVESTMENT APP/
 ## 🎯 Key Features Explained
 
 ### Virtual Trading
-Start with **₦1,000,000** virtual balance and practice trading without risk.
+Start with **₦1,000,000** virtual balance and practice buying/selling without real risk.
 
-### Real-time Market Data
-Live price updates and market analytics for informed decision-making.
+### Growth Simulator (`/simulator`)
+Adjust deposit, monthly top-ups, duration, and risk profile. The projection chart Y-axis scales dynamically through **Millions (M)**, **Billions (B)**, and **Trillions (T)**. Keyboard users get larger slider steps and a green focus ring for accessibility.
 
 ### Portfolio Management
-Track holdings, calculate profits/losses, and view transaction history.
+Track holdings, P/L, and full transaction history from the dashboard.
 
 ### Responsive Design
-Seamless experience across all devices with mobile-first approach.
+Mobile-first layouts with compact chart tooltips on small viewports (e.g. iPhone 12) to reduce overlap with legends and data points.
 
 ---
 
@@ -124,67 +172,49 @@ Seamless experience across all devices with mobile-first approach.
 
 - ✅ Password hashing with bcrypt
 - ✅ JWT authentication
-- ✅ Parameterized SQL queries
+- ✅ Parameterized MongoDB queries via Mongoose
 - ✅ CORS configuration
-- ✅ Session management
+- ✅ Session persistence in `localStorage`
 
 ---
 
 ## 📱 Mobile Features
 
-- **Scroll Lock** - Body scroll disabled when mobile menu open
-- **Touch-Optimized** - Large tap targets and smooth gestures
-- **Adaptive Navigation** - Different layouts for mobile/desktop
-- **Dashboard Access** - Full dashboard navigation on mobile
-
----
-
-## 🎨 Design Philosophy
-
-Finexa follows a **Minimalist-Futuristic** design system:
-- **Depth**: Soft shadows and subtle layering for a premium feel
-- **Clarity**: Bold typography and intentional whitespace
-- **Feedback**: Micro-interactions and entrance animations
-- **Consistency**: Unified color palette and spacing system
+- **Scroll Lock** – Body scroll disabled when mobile menu is open
+- **Touch-Optimized** – Large tap targets and smooth gestures
+- **Adaptive Navigation** – Different layouts for mobile/desktop
+- **Compact Chart Tooltips** – Smaller overlays on narrow screens
 
 ---
 
 ## 🚀 Deployment
 
-Since you already have your backend link, follow these steps to deploy the FINEXA frontend:
-
 ### 1. Configure Environment Variables
-Create a `.env` file in the root directory (use `.env.example` as a template) and add your backend link:
+Use `.env.example` as the template. For production frontend builds, set:
+
 ```bash
 VITE_API_URL=https://investmentapi.e4eweb.space/api
 ```
 
-### 2. Deploy to Vercel (Recommended)
-Vercel is the easiest platform for Vite/React applications:
-1. **Push your code** to a GitHub/GitLab/Bitbucket repository.
-2. **Import the project** into Vercel.
-3. **Environment Variables**: During the "Configure Project" step, add a variable:
-   - **Key**: `VITE_API_URL`
-   - **Value**: `[Your Backend Link]`
-4. **Deploy**: Click deploy. Vercel will automatically detect Vite and run `npm run build`.
+Backend hosts need `MONGODB_URI` (and preferably a strong `SECRET_KEY`).
 
-### 3. Deploy to Netlify
-1. **Connect your Repo** to Netlify.
-2. **Build Settings**:
-   - Build command: `npm run build`
-   - Publish directory: `dist`
-3. **Environment Variables**: Go to Site settings > Environment variables and add `VITE_API_URL`.
+### 2. Deploy Frontend (Vercel)
+1. Push to GitHub.
+2. Import the project in Vercel.
+3. Add `VITE_API_URL` under Environment Variables.
+4. Deploy (`npm run build` / publish `dist`).
 
----
-
-> [!IMPORTANT]
-> **Integration Note**: The frontend uses `VITE_API_URL` to connect to the backend. Ensure your backend is deployed and accessible via this URL.
+### 3. Deploy Frontend (Netlify)
+- Build command: `npm run build`
+- Publish directory: `dist`
+- Env: `VITE_API_URL`
 
 ### Backend Deployment
-If you need to deploy the included backend:
-1. Navigate to the `server/` directory.
-2. Deploy to a platform that supports Node.js (Heroku, Render, etc.).
-3. Update the frontend's `VITE_API_URL` with the backend's live URL.
+Deploy `server/` to a Node host (Render, etc.), set `MONGODB_URI` / `SECRET_KEY` / `PORT`, then point the frontend `VITE_API_URL` at that API.
+
+> **Integration note:** The frontend reads `VITE_API_URL` at build time. Redeploy the frontend after changing it.
+
+Also see `render.yaml` and `Dockerfile` in the repo root for containerized / Render setups.
 
 ---
 
@@ -192,26 +222,26 @@ If you need to deploy the included backend:
 
 ### Backend Connection Error
 ```bash
-# Ensure backend is running
 cd server
 node index.js
 ```
+Confirm `MONGODB_URI` is set and MongoDB is reachable. Check `GET /api/health`.
 
 ### Session Not Persisting
-- Check browser localStorage for `finexa_token`
+- Check `localStorage` for `finexa_token`
 - Verify AuthContext session restoration
 
-For more issues, see [Troubleshooting Guide](./DOCUMENTATION.md#troubleshooting)
+More detail: [DOCUMENTATION.md – Troubleshooting](./DOCUMENTATION.md#troubleshooting)
 
 ---
 
-## 📊 Database Schema
+## 📊 Data Model (MongoDB)
 
-- **users** - User accounts and balances
-- **transactions** - Trading history
-- **holdings** - Current portfolio positions
+- **users** – Accounts and balances
+- **transactions** – Trading history
+- **holdings** – Current portfolio positions
 
-Full schema details in [DOCUMENTATION.md](./DOCUMENTATION.md#database-schema)
+Full details in [DOCUMENTATION.md](./DOCUMENTATION.md#database-schema)
 
 ---
 
@@ -226,23 +256,14 @@ Full schema details in [DOCUMENTATION.md](./DOCUMENTATION.md#database-schema)
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 🙏 Acknowledgments
-
-- Built with ❤️ using modern web technologies
-- Inspired by leading fintech platforms
-- Designed for educational purposes
+This project is licensed under the MIT License – see the [LICENSE](LICENSE) file for details.
 
 ---
 
 ## 📞 Support
 
 - 📖 [Full Documentation](./DOCUMENTATION.md)
-- 🐛 [Report Issues](https://github.com/yourusername/finexa/issues)
-- 💬 [Discussions](https://github.com/yourusername/finexa/discussions)
+- 🐛 [Report Issues](https://github.com/devops2e4e/Investment-App/issues)
 
 ---
 
@@ -260,4 +281,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Crafted with precision for the next generation of investors.** 💎📈
 
-*Last Updated: February 9, 2026*
+*Last Updated: July 23, 2026*
