@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { formatCompactNaira, formatCompactNairaAuto, getCompactScale } from '../../utils/formatCurrency';
 
 interface DataPoint {
     month: number;
@@ -15,9 +17,48 @@ interface ProjectionChartProps {
     riskProfile: 'low' | 'moderate' | 'high';
 }
 
+type TooltipPayloadItem = {
+    value?: number;
+    dataKey?: string | number;
+    name?: string;
+    color?: string;
+};
+
+const CompactTooltip = ({
+    active,
+    label,
+    payload,
+}: {
+    active?: boolean;
+    label?: string | number;
+    payload?: TooltipPayloadItem[];
+}) => {
+    if (!active || !payload?.length) return null;
+
+    return (
+        <div className="rounded-xl bg-white px-2.5 py-2 sm:px-3 sm:py-2.5 shadow-md border border-gray-100 max-w-[140px] sm:max-w-[200px] text-[11px] sm:text-xs">
+            <p className="font-bold text-gray-500 mb-1.5 truncate">{label}</p>
+            <div className="space-y-1">
+                {payload.map((entry) => {
+                    const key = String(entry.dataKey ?? entry.name ?? '');
+                    const name = key === 'value' ? 'Total' : key === 'invested' ? 'Invested' : key;
+                    return (
+                        <div key={key} className="flex items-center justify-between gap-2">
+                            <span className="text-gray-500 font-medium truncate">{name}</span>
+                            <span className="font-bold text-gray-900 whitespace-nowrap">
+                                {formatCompactNairaAuto(Number(entry.value ?? 0))}
+                            </span>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
+
 export const ProjectionChart = ({ initialDeposit, monthlyContribution, durationYears, riskProfile }: ProjectionChartProps) => {
-    const generateData = () => {
-        const data: DataPoint[] = [];
+    const data = useMemo(() => {
+        const points: DataPoint[] = [];
         let currentInvested = initialDeposit;
         let currentValue = initialDeposit;
 
@@ -36,7 +77,7 @@ export const ProjectionChart = ({ initialDeposit, monthlyContribution, durationY
             if (i === 0 || i % 12 === 0 || i === totalMonths) {
                 const date = new Date(now);
                 date.setMonth(date.getMonth() + i);
-                data.push({
+                points.push({
                     month: i,
                     year: date.getFullYear(),
                     invested: Math.round(currentInvested),
@@ -45,16 +86,20 @@ export const ProjectionChart = ({ initialDeposit, monthlyContribution, durationY
                 });
             }
         }
-        return data;
-    };
+        return points;
+    }, [initialDeposit, monthlyContribution, durationYears, riskProfile]);
 
-    const data = generateData();
     const primaryColor = '#16a34a';
 
     const finalPoint = data[data.length - 1];
     const totalProjected = finalPoint.value;
     const totalInvested = finalPoint.invested;
     const totalReturn = totalProjected - totalInvested;
+
+    const yAxisScale = useMemo(() => {
+        const maxValue = data.reduce((max, point) => Math.max(max, point.value, point.invested), 0);
+        return getCompactScale(maxValue);
+    }, [data]);
 
     return (
         <div className="flex flex-col h-full w-full">
@@ -75,7 +120,7 @@ export const ProjectionChart = ({ initialDeposit, monthlyContribution, durationY
             </div>
 
             <div className="min-h-[450px] w-full mt-4">
-                <div className="flex justify-between items-center mb-8 px-2">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8 px-2">
                     <h3 className="text-xl font-extrabold text-gray-900 tracking-tight">Growth Projection</h3>
                     <div className="flex gap-6">
                         <div className="flex items-center gap-2">
@@ -110,12 +155,16 @@ export const ProjectionChart = ({ initialDeposit, monthlyContribution, durationY
                                 axisLine={false}
                                 tickLine={false}
                                 tick={{ fill: '#94a3b8', fontSize: 13, fontWeight: 600 }}
-                                tickFormatter={(v) => `₦${(v / 1000000).toFixed(1)}M`}
+                                tickFormatter={(v) => formatCompactNaira(v, yAxisScale)}
                                 dx={-10}
+                                width={64}
                             />
                             <Tooltip
-                                contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04)' }}
-                                formatter={(v: any) => [`₦${Number(v).toLocaleString()}`, 'Value']}
+                                content={<CompactTooltip />}
+                                wrapperStyle={{ outline: 'none', zIndex: 10 }}
+                                allowEscapeViewBox={{ x: true, y: true }}
+                                offset={12}
+                                cursor={{ stroke: '#cbd5e1', strokeWidth: 1 }}
                             />
                             <Area
                                 type="monotone"
@@ -143,5 +192,3 @@ export const ProjectionChart = ({ initialDeposit, monthlyContribution, durationY
         </div>
     );
 };
-
-

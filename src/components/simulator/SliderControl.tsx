@@ -1,3 +1,5 @@
+import type { KeyboardEvent } from 'react';
+
 interface SliderProps {
     label: string;
     value: number;
@@ -5,11 +7,59 @@ interface SliderProps {
     min: number;
     max: number;
     step: number;
+    /** Larger step used for arrow-key navigation (defaults to 10× `step`). */
+    keyboardStep?: number;
     unit?: string;
     suffix?: string;
 }
 
-export const SliderControl = ({ label, value, onChange, min, max, step, unit = '₦', suffix = '' }: SliderProps) => {
+export const SliderControl = ({
+    label,
+    value,
+    onChange,
+    min,
+    max,
+    step,
+    keyboardStep,
+    unit = '₦',
+    suffix = '',
+}: SliderProps) => {
+    const keyStep = keyboardStep ?? Math.max(step * 10, step);
+
+    const clamp = (next: number) => Math.min(max, Math.max(min, next));
+
+    const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+        let next: number | null = null;
+
+        switch (e.key) {
+            case 'ArrowLeft':
+            case 'ArrowDown':
+                next = value - keyStep;
+                break;
+            case 'ArrowRight':
+            case 'ArrowUp':
+                next = value + keyStep;
+                break;
+            case 'PageDown':
+                next = value - keyStep * 5;
+                break;
+            case 'PageUp':
+                next = value + keyStep * 5;
+                break;
+            case 'Home':
+                next = min;
+                break;
+            case 'End':
+                next = max;
+                break;
+            default:
+                return;
+        }
+
+        e.preventDefault();
+        onChange(clamp(next));
+    };
+
     return (
         <div className="space-y-4">
             <div className="flex justify-between items-center">
@@ -24,7 +74,9 @@ export const SliderControl = ({ label, value, onChange, min, max, step, unit = '
                 step={step}
                 value={value}
                 onChange={(e) => onChange(Number(e.target.value))}
-                className="w-full h-2 bg-gray-100 rounded-full appearance-none cursor-pointer accent-green-600"
+                onKeyDown={handleKeyDown}
+                aria-label={label}
+                className="w-full h-2 bg-gray-100 rounded-full appearance-none cursor-pointer accent-green-600 outline-none transition-[box-shadow] focus-visible:ring-4 focus-visible:ring-green-500/45 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
             />
 
             <div className="flex justify-between text-xs text-gray-400 font-medium">
@@ -34,4 +86,3 @@ export const SliderControl = ({ label, value, onChange, min, max, step, unit = '
         </div>
     );
 };
-
